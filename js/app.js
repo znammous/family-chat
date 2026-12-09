@@ -115,8 +115,8 @@ const Ask = (() => {
   })();
 
   const HEROES = 'https://znammous.github.io/heroes-world/';
-  // بيتنا: البيت الافتراضي للعائلة. يظهر زره بعد نشره على الإنترنت (ويمكن تجربته بعنوان محلي في baitna-url)
-  const BAITNA = ls.get('baitna-url', '') || '';   // ضع هنا عنوان بيتنا بعد نشره
+  // بيتنا: البيت الافتراضي للعائلة على سيرفر أوراكل (ويمكن تجربته بعنوان محلي في baitna-url)
+  const BAITNA = ls.get('baitna-url', '') || 'https://baitna.92-6-224-13.sslip.io/';
   const NUM = 'ar-SA-u-nu-latn-ca-gregory';
   const timeOf = at => new Date(at).toLocaleTimeString(NUM, { hour: 'numeric', minute: '2-digit' });
   function dayOf(at) {
