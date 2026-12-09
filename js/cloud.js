@@ -203,6 +203,14 @@ const Cloud = (() => {
     return { code, exp, ready };
   }
 
+  // زر «🏠 بيتنا»: رمز لمرة واحدة يُدخل جهازاً آخر إلى بيتنا بهوية هذا الفرد نفسه.
+  // ولي الأمر ومن له صلاحياته: «A|R|معرّفه» فيبقى ولي أمر هناك؛ والأبناء: «S|معرّفه» ينشئه الجهاز لنفسه
+  function baitnaCode() {
+    if (!fb || !fid || !user) return null;
+    const parent = !user.isAnonymous || guardian;
+    return createCode((parent ? 'A|R|' : 'S|') + user.uid);
+  }
+
   // ينضم هذا الجهاز إلى العائلة، ويعيد ما كتبه ولي الأمر عن صاحبه (الاسم والدور)
   async function join(raw, name) {
     const code = String(raw).toUpperCase().replace(/[^0-9A-Z]/g, '');
@@ -242,7 +250,7 @@ const Cloud = (() => {
       ls.set('family-chat-nolink', null);
       joining = false;
       onUser(cred);
-      return /^R\|/.test(c.kid || '') ? '' : c.kid || '';
+      return /^[RS]\|/.test(c.kid || '') ? '' : c.kid || '';
     } finally { joining = false; }
   }
 
@@ -577,7 +585,7 @@ const Cloud = (() => {
   const me = () => (user ? users[user.uid] : null);
 
   return {
-    start, signIn, signOut, join, createCode, saveProfile, beat, mark, removeMember, forget, setDmOff, grant, revoke,
+    start, signIn, signOut, join, createCode, baitnaCode, saveProfile, beat, mark, removeMember, forget, setDmOff, grant, revoke,
     groups, addGroup, renameGroup, removeGroup,
     revive, watch, shrink, more, hasMore, msgsOf, send, react, edit, editNews, remove,
     watchComments, commentsOf, addComment, delComment,

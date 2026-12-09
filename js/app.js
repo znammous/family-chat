@@ -115,6 +115,8 @@ const Ask = (() => {
   })();
 
   const HEROES = 'https://znammous.github.io/heroes-world/';
+  // بيتنا: البيت الافتراضي للعائلة. يظهر زره بعد نشره على الإنترنت (ويمكن تجربته بعنوان محلي في baitna-url)
+  const BAITNA = ls.get('baitna-url', '') || '';   // ضع هنا عنوان بيتنا بعد نشره
   const NUM = 'ar-SA-u-nu-latn-ca-gregory';
   const timeOf = at => new Date(at).toLocaleTimeString(NUM, { hour: 'numeric', minute: '2-digit' });
   function dayOf(at) {
@@ -646,6 +648,7 @@ const Ask = (() => {
       ${installBtn('btn plain wide')}
       ${apkBtn()}
       <a class="btn plain wide" href="${HEROES}">🌟 عالم الأبطال: ألعاب العائلة</a>
+      ${BAITNA ? '<button class="btn plain wide" data-act="openBaitna">🏠 ادخل بيتنا: البيت الافتراضي للعائلة</button>' : ''}
       <button class="link-btn danger" data-act="signOut">${Cloud.owner() ? 'تسجيل الخروج من هذا الجهاز' : 'فصل هذا الجهاز عن مجلس العائلة'}</button></div>`;
     return h;
   }
@@ -1718,6 +1721,21 @@ const Ask = (() => {
       Cloud.signIn().catch(e => { if (e.code !== 'auth/popup-closed-by-user') toast('⚠️ تعذّر تسجيل الدخول'); });
     },
     goJoin() { view = 'join'; render(); },
+    // يفتح بيتنا ويربطه بهذا الفرد مباشرة برمز لمرة واحدة، بلا QR ولا حساب جديد
+    async openBaitna() {
+      const c = Cloud.baitnaCode();
+      if (!c) return;
+      // النافذة تُفتح فوراً مع الضغطة حتى لا يمنعها المتصفح، ثم ننقلها إلى الرابط بعد حفظ الرمز
+      const win = Native.on ? null : window.open('', '_blank');
+      try { await c.ready; } catch (e) {
+        if (win) win.close();
+        toast('⚠️ تعذّر فتح بيتنا. تأكد من الإنترنت.');
+        return;
+      }
+      const url = `${BAITNA.replace(/#.*$/, '')}#join=${c.code}`;
+      if (win) win.location.href = url;
+      else location.href = url;
+    },
     back() { stopScan(); view = 'auto'; render(); },
     scan() { startScan(); },
     joinTyped() { joinWith($('codeIn').value); },
