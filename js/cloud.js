@@ -131,11 +131,24 @@ const Cloud = (() => {
   function watchGuardians(on) {
     if (!on) { if (guardiansUnsub) { guardiansUnsub(); guardiansUnsub = null; } guardians = {}; return; }
     if (guardiansUnsub) return;
+    ensureBaitnaKey();
     guardiansUnsub = fb.fs.onSnapshot(famCol('guardians'), snap => {
       guardians = {};
       snap.docs.forEach(d => { guardians[d.id] = d.data().name || ''; });
       notify('users');
     }, () => {});
+  }
+
+  // مفتاح تشفير رسائل «بيتنا» بين أجهزة العائلة: ينشئه جهاز ولي الأمر مرة واحدة إن لم يوجد،
+  // فيجده الأبناء جاهزاً حين يدخلون البيت (chatConfig يقرؤها أفراد العائلة فقط، ولا يعرفه خادم بيتنا)
+  function ensureBaitnaKey() {
+    const ref = famDoc('chatConfig', 'baitna');
+    fb.fs.runTransaction(fb.db, async tx => {
+      const cur = await tx.get(ref);
+      if (cur.exists() && cur.data().k) return;
+      const k = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+      tx.set(ref, { k, at: Date.now() });
+    }).catch(() => {});
   }
 
   async function linkFromGames(u) {
